@@ -1,0 +1,17 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "instructions": [
+    "AGENTS.md"
+  ],
+  "references": {
+    "specs": {
+      "path": "docs/specs",
+      "description": "TODO(project): point this at the project's internal specs/docs reference directory, or remove the references block if the project keeps none."
+    }
+  },
+  "permission": {
+    "external_directory": {
+      "/home/alex/sources/{{PROJECT_NAME}}*/**": "allow"
+    }
+  }
+}

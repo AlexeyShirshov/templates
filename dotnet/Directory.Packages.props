@@ -1,0 +1,21 @@
+<Project>
+
+  <!-- Central Package Management: projects reference packages without Version;
+       every version is pinned here, once. -->
+  <PropertyGroup>
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+  </PropertyGroup>
+
+  <!--
+    TODO(project): pin this project's package versions here. Examples (uncomment
+    and adjust; check current versions before use):
+
+    <ItemGroup>
+      <PackageVersion Include="FluentAssertions" Version="[7.2.2]" />
+      <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.10.0" />
+      <PackageVersion Include="xunit.v3" Version="4.0.1" />
+      <PackageVersion Include="xunit.runner.visualstudio" Version="4.0.0" />
+    </ItemGroup>
+  -->
+
+</Project>

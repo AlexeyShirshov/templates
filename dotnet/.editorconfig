@@ -1,0 +1,39 @@
+# Generic .NET editorconfig. Extracted from nextorm; no project-specific rules.
+[*.{cs,vb}]
+dotnet_naming_rule.private_members_with_underscore.symbols  = private_fields
+dotnet_naming_rule.private_members_with_underscore.style    = prefix_underscore
+dotnet_naming_rule.private_members_with_underscore.severity = suggestion
+
+dotnet_naming_symbols.private_fields.applicable_kinds           = field
+dotnet_naming_symbols.private_fields.applicable_accessibilities = private
+
+dotnet_naming_style.prefix_underscore.capitalization = camel_case
+dotnet_naming_style.prefix_underscore.required_prefix = _
+
+
+[*.cs]
+# S125: Sections of code should not be commented out
+dotnet_diagnostic.S125.severity = silent
+
+# S108:
+dotnet_diagnostic.S108.severity = silent
+
+# CA2254:
+dotnet_diagnostic.CA2254.severity = silent
+
+# S3060
+dotnet_diagnostic.S3060.severity = silent
+
+dotnet_diagnostic.S1104.severity = silent
+
+dotnet_diagnostic.S3604.severity = silent
+
+dotnet_diagnostic.S2292.severity = silent
+
+# Optional block: public-API tracking (Microsoft.CodeAnalysis.PublicApiAnalyzers).
+# Keep only in solutions whose libraries carry PublicAPI.Shipped.txt /
+# PublicAPI.Unshipped.txt next to each .csproj. Pinned as errors in their own
+# right, so an undeclared addition (RS0016) or a stale declaration (RS0017)
+# fails the build even in a project that relaxes TreatWarningsAsErrors.
+dotnet_diagnostic.RS0016.severity = error
+dotnet_diagnostic.RS0017.severity = error
