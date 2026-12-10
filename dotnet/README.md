@@ -48,7 +48,7 @@ layout пакетов, пороги покрытия, DocFX-политика, PD
 | Файл шаблона | Источник в nextorm |
 |---|---|
 | `.editorconfig` | `nextorm/.editorconfig` — без изменений, кроме пометки опционального блока RS0016/RS0017 |
-| `AGENTS.md` | `nextorm/AGENTS.md`: Build & toolchain (CPM, warnings-as-errors, per-OS `bin/obj`), Roslyn-only, ignore-aware поиск, «.NET skills routing», Git, Conventions — с параметризацией проектных имён |
+| `AGENTS.md` | `nextorm/AGENTS.md`: Build & toolchain (CPM, warnings-as-errors, per-OS `bin/obj`), ignore-aware поиск, «.NET skills routing», Git, Conventions — с параметризацией проектных имён |
 | `Directory.Build.props` | `nextorm/Directory.Build.props`: per-OS изоляция вывода, `Nullable`/`ImplicitUsings`/`LangVersion`, `TreatWarningsAsErrors`, `NuGetAuditMode=all`, `IsPackable=false` по умолчанию |
 | `Directory.Packages.props` | `nextorm/Directory.Packages.props`: только каркас Central Package Management, без конкретных версий |
 | `global.json` | `nextorm/global.json`: `rollForward: latestFeature`; блок `test.runner` нужен только при Microsoft.Testing.Platform |

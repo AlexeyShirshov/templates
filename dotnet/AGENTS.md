@@ -14,14 +14,7 @@ file cannot go stale against them. -->
 - Published libraries multi-target `{{SUPPORTED_TFMS}}` (property `SupportedTargetFrameworks` in the root `Directory.Build.props`); non-shipped projects (`tests/`, `benchmarks/`, `examples/`) use the single host TFM `{{HOST_TFM}}` (`HostTargetFramework`). A project outside those areas declares its own `TargetFramework`.
 - If the repo has a BenchmarkDotNet app (`benchmarks/`), run it with `dotnet run --project <benchmark-project> -c Release -- --filter *<BenchmarkName>*`.
 
-## C# semantic analysis (Roslyn-only)
-- **Roslyn-only.** Definitions, references, call sites, implementations, overloads and renames go through the `roslyn` tool; text search reads only non-symbol material (string literals, comments, docs, configs).
-- V2: the tool is never top-level — call it inside `execute`: `const r = await tools.roslyn({ action: "refs", target: "Ns.{{PROJECT_NAME}}.Type.Member" }); return r`. A missing catalog entry means the catalog is partial, not the tool gone: run `search({ query: "roslyn" })` first.
-- Batch calls in ONE `execute` (`Promise.all([...])`): the `MSBuildWorkspace` cold start is slow and is paid once. Pass `solution: "<path-to>/{{SOLUTION_FILE}}"` only when auto-detection is wrong or the call is made from outside this repo.
-- Actions: `structure`, `types`, `symbols`, `members`, `refs`, `callers`, `implementations`, `rename`; pass symbols by full name.
-- Bulk renames: `rename <symbol> <newName>` (dry-run), then `apply=true` once the diff looks right — never file-by-file edits. Verify with `dotnet build`.
-
-### Searching text (ignore-aware only)
+## Searching text (ignore-aware only)
 - Plain text is searched with ignore-aware tools only: the built-in `grep` (ripgrep), `rg`, or — cheapest — `git grep` (tracked files only), scoped to sources: `rg -n --glob '*.cs' '<literal>' src tests` or `git grep -n '<literal>' -- 'src/**' 'tests/**'`.
 - Shell `grep -r` / `grep -rn` / `grep -R` / `find` over the tree is the thing to avoid: they ignore `.gitignore` and walk `bin/`, `obj/` and `TestResults/` — on a built worktree that is ~1 GB of artifacts to find a few MB of sources. Search hygiene, not style.
 
