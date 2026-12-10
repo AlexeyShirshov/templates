@@ -18,6 +18,7 @@ file cannot go stale against them. -->
 - If the repo has a BenchmarkDotNet app (`benchmarks/`), run it with `dotnet run --project <benchmark-project> -c Release -- --filter *<BenchmarkName>*`.
 
 ## Searching text (ignore-aware only)
+- Use the C# language server (LSP), when available, to resolve symbols and find references before renames or signature changes. Use text search as well for config keys, docs, and other references outside the C# symbol graph.
 - Plain text is searched with ignore-aware tools only: the built-in `grep` (ripgrep), `rg`, or — cheapest — `git grep` (tracked files only), scoped to sources: `rg -n --glob '*.cs' '<literal>' src tests` or `git grep -n '<literal>' -- 'src/**' 'tests/**'`.
 - Shell `grep -r` / `grep -rn` / `grep -R` / `find` over the tree is the thing to avoid: they ignore `.gitignore` and walk `bin/`, `obj/` and `TestResults/` — on a built worktree that is ~1 GB of artifacts to find a few MB of sources. Search hygiene, not style.
 
@@ -44,7 +45,7 @@ The host ships a large on-demand .NET skills pack. Never load the whole pack: ma
 - Source folders: aim for 5–7 source files directly per folder, with a hard maximum of 10 — in `src/**` and `tests/**` alike. Split larger folders into cohesive subfolders by responsibility; folders with fewer than 5 files are fine. A move only changes the folder: namespaces and the public API stay unchanged.
 - Async naming: use the `Async` suffix only when a method has a synchronous twin. A lone async method keeps the plain name.
 - Public API changes are extend-only (no removed/changed members, no new required parameters).
-- Line endings: CRLF throughout (see `.gitattributes`). Preserve CRLF when writing/editing; never leave LF-only or mixed files. Normalize after edits: `perl -pi -e 's/\r?\n/\r\n/g' <file>`.
+- Follow `.editorconfig` for formatting and `.gitattributes` for checkout line endings: CRLF by default, LF for Unix shell scripts. Preserve path-specific exceptions and never mix line endings in one file.
 
 ## Tests
 - Run unit tests with `dotnet test tests/<project> -c Debug`; focus one test with `--filter "FullyQualifiedName~<TestName>"`. With xUnit v3 native filters also work: `dotnet run --project tests/<project> -c Debug -- -class <Namespace.ClassName>` (`-method`, `-namespace`, `-trait`).
@@ -52,6 +53,8 @@ The host ships a large on-demand .NET skills pack. Never load the whole pack: ma
 - Prefer integration tests over unit tests with fakes/mocks whenever the behaviour under test involves an external system (database, provider, protocol, service): exercise the real dependency live, because a fake proves the fake's assumptions rather than real behaviour. Unit tests remain for logic with no external dependency.
 - A test that needs a live dependency (database, container, service) is an integration test and exercises that real dependency; a test that needs none is a unit test and belongs in the matching unit project. Keep the two kinds in separate projects so skips and fixtures stay honest.
 - Changes that affect external-system behaviour (SQL generation, providers, protocols) require live evidence from the affected integration group before claiming it passed; a skipped group is not evidence the group passed.
+- For changes to SQL repositories, query-to-DTO mapping, shard routing, or DI wiring for infrastructure, add or update integration tests for the affected path. A successful build and mock-only unit tests do not verify that wiring or runtime behaviour.
+- Run the relevant unit tests locally. Record the approved environment, prerequisites, and command for live integration tests in "Project specifics". If local runs require approval or the suite is CI-only, follow that policy and report the integration result as unverified until run evidence is available.
 - Assertion style is project policy: fix it in "Project specifics" below (library, allowed `Assert.*` exceptions) and enforce it there, not by convention drift.
 
 ## Coverage
@@ -70,6 +73,8 @@ The host ships a large on-demand .NET skills pack. Never load the whole pack: ma
 - Worktrees integrate by **patch, not commits**: in each worktree produce a diff (`git diff <base> > /tmp/<name>.patch`, or `git diff` for uncommitted changes), apply it into the target tree (`git apply` / `patch`), and leave the result uncommitted for the user to review.
 
 ## Docs
+- If the project keeps a domain glossary (`CONTEXT.md`), use its terms in code and docs. Keep runtime setup and architecture in their own docs and link to them from "Project specifics".
+- When a behaviour change affects a documented flow, update the relevant diagram or walkthrough with the code. Regenerate checked-in generated code from its source (such as a schema or contract), rather than editing generated files by hand.
 - Generated documentation output (`docs/api/`, `docs/_site/`) is gitignored and rebuilt by CI/user — agents verify documentation by reading and searching `docs/**` and by checking links, anchors and `toc.yml` text; broken xrefs surface in CI. Do not run heavy doc-generation tools on your own initiative unless this project's "Project specifics" says otherwise.
 - Renaming a public type or method requires updating all documentation trees (prose, samples, source paths, curated API reference) in the same change. Search every docs tree for the old name first (`rg -n "<old-name>" docs`, or `git grep`).
 - Moving a guide page into a separate section (or deleting one) leaves a gap in a numbered page series: renumber the remaining pages consecutively and update every link and `toc.yml` entry in the same change — never leave a hole.
@@ -82,7 +87,9 @@ tools live, with file:line anchors), domain invariants an agent must not
 break, test-project roles, the coverage decision (measured baseline with
 denominator/configuration/selection, threshold value, gate command and when
 it is required in CI — or an explicit opt-out with a reason; see ## Coverage),
-assertion style, tracker/milestone
-rules, and any local environment routes (connection variables, container
-runtimes). Project rules here override the generic sections above. -->
+assertion style, tracker/milestone rules, and links to the domain glossary,
+architecture, and local setup docs. Record integration-test prerequisites,
+the run command, and whether runs are local, approval-only, or CI-only.
+For generated code, record the source, generated paths, and regeneration
+command. Project rules here override the generic sections above. -->
 - TODO(project): layout, invariants, test roles, gates, assertion style.

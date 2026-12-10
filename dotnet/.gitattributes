@@ -2,6 +2,10 @@
 # Windows share one checkout). Override per path below where bytes matter.
 * text=auto eol=crlf
 
+# Unix shell scripts must work when checked out on Windows and run under WSL/CI.
+*.sh text eol=lf
+*.bash text eol=lf
+
 # Binary assets: never convert.
 *.png binary
 *.jpg binary
