@@ -7,14 +7,25 @@
   </PropertyGroup>
 
   <!--
-    TODO(project): pin this project's package versions here. Examples (uncomment
-    and adjust; check current versions before use):
+    Mandatory test stack (see AGENTS.md ## Tests): xUnit 4.0 on Microsoft Testing
+    Platform (MTP v2), plus coverlet.MTP for coverage collection. Versions are
+    pinned here only; test projects reference the packages without Version.
+    Do not substitute the VSTest stack (Microsoft.NET.Test.Sdk,
+    xunit.runner.visualstudio): global.json selects the MTP runner and VSTest
+    data collectors do not work with it.
+  -->
+  <ItemGroup>
+    <PackageVersion Include="coverlet.MTP" Version="10.1.1" />
+    <PackageVersion Include="Microsoft.Testing.Platform" Version="2.5.3" />
+    <PackageVersion Include="xunit.v3.mtp-v2" Version="4.0.4" />
+  </ItemGroup>
+
+  <!--
+    TODO(project): pin this project's remaining package versions here. Example
+    (uncomment and adjust; check current versions before use):
 
     <ItemGroup>
       <PackageVersion Include="FluentAssertions" Version="[7.2.2]" />
-      <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.10.0" />
-      <PackageVersion Include="xunit.v3" Version="4.0.1" />
-      <PackageVersion Include="xunit.runner.visualstudio" Version="4.0.0" />
     </ItemGroup>
   -->
 

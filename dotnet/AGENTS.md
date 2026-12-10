@@ -2,7 +2,10 @@
 
 <!-- Template note (delete after adoption): replace every {{PLACEHOLDER}},
 keep only sections that apply to this project, and fill "Project specifics"
-at the end with this project's own rules. Values that live in config files
+at the end with this project's own rules. Exception: deleting the Coverage
+section or its settings requires an explicit opt-out with a reason recorded
+in "Project specifics" (see ## Coverage) — never a silent removal. Values
+that live in config files
 (global.json, Directory.Build.props) are referenced, not restated, so this
 file cannot go stale against them. -->
 
@@ -45,9 +48,18 @@ The host ships a large on-demand .NET skills pack. Never load the whole pack: ma
 
 ## Tests
 - Run unit tests with `dotnet test tests/<project> -c Debug`; focus one test with `--filter "FullyQualifiedName~<TestName>"`. With xUnit v3 native filters also work: `dotnet run --project tests/<project> -c Debug -- -class <Namespace.ClassName>` (`-method`, `-namespace`, `-trait`).
+- Test stack is mandatory: xUnit 4.0 on Microsoft Testing Platform (MTP v2). `global.json` selects the MTP runner, so test projects are executables (`<OutputType>Exe</OutputType>`; `<TestingPlatformDotnetTestSupport>true</TestingPlatformDotnetTestSupport>` on SDK < 10) referencing `xunit.v3.mtp-v2`, `Microsoft.Testing.Platform` and `coverlet.MTP`, with versions pinned only in `Directory.Packages.props`. Do not add VSTest packages (`Microsoft.NET.Test.Sdk`, `xunit.runner.visualstudio`): VSTest data collectors do not work under the MTP runner.
 - A test that needs a live dependency (database, container, service) is an integration test and exercises that real dependency; a test that needs none is a unit test and belongs in the matching unit project. Keep the two kinds in separate projects so skips and fixtures stay honest.
 - Changes that affect external-system behaviour (SQL generation, providers, protocols) require live evidence from the affected integration group — follow `.opencode/skills/running-integration-tests/SKILL.md` for selection, serialization, and result reconciliation. Delete that skill (and this bullet) if the project has no live tests.
 - Assertion style is project policy: fix it in "Project specifics" below (library, allowed `Assert.*` exceptions) and enforce it there, not by convention drift.
+
+## Coverage
+- Coverage measurement is part of the template, not an opt-in extra: the gate settings in `Directory.Build.props` collect Cobertura coverage via `coverlet.MTP` on an explicit gate run, and the threshold placeholder `{{COVERAGE_THRESHOLD}}` is a project value like every other `{{...}}` placeholder. Adoption is incomplete until the coverage decision is recorded in "Project specifics" — either a threshold set from a measured baseline (below) with the gate wired into CI/release, or an explicit opt-out with a reason, recorded there, and the gate settings consciously removed or disabled. Silently deleting this section or its settings, or copying the template with no measurement at all, is a non-choice and must be flagged in review.
+- Measure the baseline first, on the full unit suite with no narrowing filter: `dotnet test tests/<project> -c Debug -- --coverlet --coverlet-output-format cobertura --coverlet-file-prefix <ProjectName>`. Read the line/branch percentages from the generated `TestResults/<ProjectName>.coverage.cobertura.*.xml` and record in "Project specifics": date/commit, assemblies in the denominator, line %, branch %, configuration and test selection. Percentages without that context are not comparable later.
+- Set `{{COVERAGE_THRESHOLD}}` in `Directory.Build.props` to a single total percentage (0–100) for line+branch at or below the baseline percentages (round down; collector-internal branch totals can differ from the Cobertura branch-rate, so verify), then prove it: one gate run on the unmodified baseline tree must pass. Gate run (full unit suite only, never a narrowed selection): `dotnet test tests/<project> -c Debug -p:CoverageGate=true`; exit code 14 means a threshold was not met. Plain `dotnet test` runs do not collect coverage unless this flag is passed.
+- The template gate applies one threshold to line and branch (`total` statistic). A project that needs separate line/branch thresholds extends the gate with its own external report comparison and records the commands and values in "Project specifics" — the baseline/decision requirements above still apply. Lowering `{{COVERAGE_THRESHOLD}}` after adoption requires a recorded reason; raising it is a normal ratchet as coverage grows.
+- Only product assemblies belong in the denominator (test assemblies are excluded by the `coverlet.MTP` default). `[ExcludeFromCodeCoverage]` is for code that cannot be executed by design, never to inflate the percentage: reachable guard/early-return code stays measured.
+- A narrow local fix does not run this gate unless its already-declared acceptance scope requires it; the gate belongs to the full suite in CI/release (hard-fail on the main branch if the project's CI distinguishes). For required comparisons record the exact candidate, baseline, denominator, configuration and test selection, and establish comparability before interpreting any delta.
 
 ## Git
 - Create Git worktrees only in persistent directories that survive restarts. Never use temporary storage such as `/tmp` (including `/tmp/opencode`) for a worktree.
@@ -70,8 +82,10 @@ The host ships a large on-demand .NET skills pack. Never load the whole pack: ma
 
 <!-- Fill in: project layout map (where the engine, adapters, tests and
 tools live, with file:line anchors), domain invariants an agent must not
-break, test-project roles, coverage/mutation gates if any (thresholds,
-commands, when they are required), assertion style, tracker/milestone
+break, test-project roles, the coverage decision (measured baseline with
+denominator/configuration/selection, threshold value, gate command and when
+it is required in CI — or an explicit opt-out with a reason; see ## Coverage),
+assertion style, tracker/milestone
 rules, and any local environment routes (connection variables, container
 runtimes). Project rules here override the generic sections above. -->
 - TODO(project): layout, invariants, test roles, gates, assertion style.

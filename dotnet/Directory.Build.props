@@ -77,4 +77,20 @@
     <Version>{{PACKAGE_VERSION}}</Version>
   </PropertyGroup>
 
+  <!--
+    Coverage gate (see AGENTS.md ## Coverage). Measurement is wired into every
+    MTP test project but only activates on an explicit gate run
+    (-p:CoverageGate=true), so narrow filtered local runs stay cheap and are
+    never threshold-checked against a partial suite. The threshold is a single
+    total percentage applied to line and branch coverage, set per project from
+    the measured baseline. TODO(project): replace the placeholder (see the
+    README.md placeholder list and AGENTS.md ## Coverage) and verify one gate
+    run passes on the baseline tree before wiring the gate into CI. Only MTP
+    test applications consume TestingPlatformCommandLineArguments; the
+    property is inert in library and executable projects.
+  -->
+  <PropertyGroup Condition="'$(CoverageGate)' == 'true'">
+    <TestingPlatformCommandLineArguments>--coverlet --coverlet-output-format cobertura --coverlet-file-prefix $(MSBuildProjectName) --coverlet-threshold {{COVERAGE_THRESHOLD}} --coverlet-threshold-type "line,branch" --coverlet-threshold-stat total</TestingPlatformCommandLineArguments>
+  </PropertyGroup>
+
 </Project>
