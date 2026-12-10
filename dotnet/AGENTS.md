@@ -23,7 +23,7 @@ file cannot go stale against them. -->
 
 ## .NET skills routing
 
-The host ships a large on-demand .NET skills pack. Never load the whole pack: match the task signal below and load only the named skills for the step. This table is canonical; project overlays (e.g. `.opencode/skills/dotnet-pdca-overlay/`) point here instead of copying it. A registered skill loads with the `skill` tool; otherwise read it directly from the pack: `~/.config/opencode/skills-deepseek/<name>/SKILL.md` (host-specific path — adjust). When the signal is unclear, load `dotnet-advisor` (the pack's router) and let it route.
+The host ships a large on-demand .NET skills pack. Never load the whole pack: match the task signal below and load only the named skills for the step. This table is canonical. A registered skill loads with the `skill` tool; otherwise read it directly from the pack: `~/.config/opencode/skills-deepseek/<name>/SKILL.md` (host-specific path — adjust). When the signal is unclear, load `dotnet-advisor` (the pack's router) and let it route.
 
 | Task signal | Skills |
 |---|---|
@@ -43,7 +43,7 @@ The host ships a large on-demand .NET skills pack. Never load the whole pack: ma
 ## Conventions
 - Source folders: aim for 5–7 source files directly per folder, with a hard maximum of 10 — in `src/**` and `tests/**` alike. Split larger folders into cohesive subfolders by responsibility; folders with fewer than 5 files are fine. A move only changes the folder: namespaces and the public API stay unchanged.
 - Async naming: use the `Async` suffix only when a method has a synchronous twin. A lone async method keeps the plain name.
-- Public API changes are extend-only (no removed/changed members, no new required parameters); the full design base lives in `.opencode/skills/dotnet-pdca-overlay/SKILL.md` §Дизайн-база — load it before changing public API.
+- Public API changes are extend-only (no removed/changed members, no new required parameters).
 - Line endings: CRLF throughout (see `.gitattributes`). Preserve CRLF when writing/editing; never leave LF-only or mixed files. Normalize after edits: `perl -pi -e 's/\r?\n/\r\n/g' <file>`.
 
 ## Tests
@@ -51,7 +51,7 @@ The host ships a large on-demand .NET skills pack. Never load the whole pack: ma
 - Test stack is mandatory: xUnit 4.0 on Microsoft Testing Platform (MTP v2). `global.json` selects the MTP runner, so test projects are executables (`<OutputType>Exe</OutputType>`; `<TestingPlatformDotnetTestSupport>true</TestingPlatformDotnetTestSupport>` on SDK < 10) referencing `xunit.v3.mtp-v2`, `Microsoft.Testing.Platform` and `coverlet.MTP`, with versions pinned only in `Directory.Packages.props`. Do not add VSTest packages (`Microsoft.NET.Test.Sdk`, `xunit.runner.visualstudio`): VSTest data collectors do not work under the MTP runner.
 - Prefer integration tests over unit tests with fakes/mocks whenever the behaviour under test involves an external system (database, provider, protocol, service): exercise the real dependency live, because a fake proves the fake's assumptions rather than real behaviour. Unit tests remain for logic with no external dependency.
 - A test that needs a live dependency (database, container, service) is an integration test and exercises that real dependency; a test that needs none is a unit test and belongs in the matching unit project. Keep the two kinds in separate projects so skips and fixtures stay honest.
-- Changes that affect external-system behaviour (SQL generation, providers, protocols) require live evidence from the affected integration group — follow `.opencode/skills/running-integration-tests/SKILL.md` for selection, serialization, and result reconciliation. Delete that skill (and this bullet) if the project has no live tests.
+- Changes that affect external-system behaviour (SQL generation, providers, protocols) require live evidence from the affected integration group before claiming it passed; a skipped group is not evidence the group passed.
 - Assertion style is project policy: fix it in "Project specifics" below (library, allowed `Assert.*` exceptions) and enforce it there, not by convention drift.
 
 ## Coverage
@@ -74,10 +74,6 @@ The host ships a large on-demand .NET skills pack. Never load the whole pack: ma
 - Renaming a public type or method requires updating all documentation trees (prose, samples, source paths, curated API reference) in the same change. Search every docs tree for the old name first (`rg -n "<old-name>" docs`, or `git grep`).
 - Moving a guide page into a separate section (or deleting one) leaves a gap in a numbered page series: renumber the remaining pages consecutively and update every link and `toc.yml` entry in the same change — never leave a hole.
 - Internal specs are not public documentation: no links from published pages to internal spec directories. Keep the reasoning inline or point to a public page.
-
-## Brainstorming & tracking
-- Load `.opencode/skills/project-brainstorming/SKILL.md` together with the global `brainstorming` skill before starting a brainstorm; this project's overlay adds the prior-decision check and this project's tracking policy. Delete this section if the project does not use that skill.
-- The overlay only adds tracking; brainstorming's approval gates stay unchanged, and no git commit/push/merge is granted by it.
 
 ## Project specifics
 

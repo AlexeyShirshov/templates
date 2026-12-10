@@ -13,7 +13,7 @@ layout пакетов, DocFX-политика, PDCA-регистры) сюда �
 
 1. Скопируйте содержимое каталога `dotnet/` в корень нового проекта
    (включая скрытые: `.editorconfig`, `.gitattributes`, `.gitignore`,
-   `.opencode/`, `opencode.json`). Корень репозитория шаблонов —
+   `opencode.json`). Корень репозитория шаблонов —
    `templates`, этот шаблон живёт в его подкаталоге `dotnet/`;
    целиком репозиторий `templates` в проект не копируется.
 2. Замените все плейсхолдеры `{{...}}`:
@@ -48,13 +48,6 @@ layout пакетов, DocFX-политика, PDCA-регистры) сюда �
 | `{{HOST_TFM}}` | `Directory.Build.props` | TFM тестов/примеров, напр. `net11.0` |
 | `{{PACKAGE_VERSION}}` | `Directory.Build.props` | начальная версия пакета, напр. `0.1.0` |
 | `{{COVERAGE_THRESHOLD}}` | `Directory.Build.props` | порог покрытия 0–100 из замера baseline (см. `AGENTS.md` §Coverage), напр. `60` |
-| `{{CONNECTION_ENV_PREFIX}}` | скилл `running-integration-tests` | префикс env-переменных подключений, напр. `MYAPP` |
-| `{{LOCK_FILE}}` | скилл `running-integration-tests` | путь lock-файла сериализации (по умолчанию `/tmp/opencode/integration/run.lock`) |
-| `{{FIXTURE_PATH}}` | скилл `running-integration-tests` | путь к фикстуре, задающей версию/подключение зависимости |
-| `{{SKIP_BUDGET_FILE}}` | скилл `running-integration-tests` | путь к бюджету скипов, если он есть в проекте |
-| `{{WRAPPER_COMMAND}}` | скилл `running-integration-tests` | команда обёртки контейнерных прогонов, если она есть |
-| `{{SPEC_DIR}}` | скилл `project-brainstorming` | каталог спек проекта (по умолчанию `docs/specs/`) |
-| `{{TRACKING_POLICY}}` | скилл `project-brainstorming` | политика трекинга задач проекта одним абзацем |
 
 ## Состав и происхождение
 
@@ -67,12 +60,8 @@ layout пакетов, DocFX-политика, PDCA-регистры) сюда �
 | `global.json` | `nextorm/global.json`: `rollForward: latestFeature`; блок `test.runner` (Microsoft.Testing.Platform) обязателен — это тестовый стек шаблона |
 | `.gitattributes` / `.gitignore` | практика nextorm (CRLF в рабочем дереве, байт-точные baseline-файлы), обобщённая до шаблонов путей |
 | `opencode.json` | каркас: `$schema`, `instructions: [AGENTS.md]`; привязки моделей и политики — проектные, не включены |
-| `.opencode/skills/dotnet-pdca-overlay/` | generic-ядро `nextorm/.opencode/skills/nextorm-pdca/SKILL.md`: «Дизайн-база» (публичный API, SOLID/DRY, дизайн типов). Таблица роутinga скиллов не дублируется — канонична в `AGENTS.md` |
-| `.opencode/skills/running-integration-tests/` | скелет по образцу одноимённого скилла nextorm: сериализация прогонов, frozen build, reconciliation по native xUnit ID. Провайдеры/переменные/wrapper — плейсхолдеры |
-| `.opencode/skills/project-brainstorming/` | скелет оверлея по образцу `nextorm-brainstorming`: восстановить прежние решения до интервью, не смешивать дизайн/апрув спеки/разрешение реализации. Трекинг задач параметризован |
 
 ## Опциональные блоки (удалить, если не применимо)
 
 - `.editorconfig`: блок RS0016/RS0017 — только с Microsoft.CodeAnalysis.PublicApiAnalyzers и `PublicAPI.Shipped.txt` рядом с проектами библиотек.
-- `.opencode/skills/running-integration-tests/` — только если есть интеграционные тесты с реальной БД; тесты без БД — unit-тесты в своём проекте.
 - гейт покрытия в `Directory.Build.props` и `AGENTS.md` §Coverage — отключается только явным решением с причиной в «Project specifics» при усыновлении, а не молчаливым удалением.
