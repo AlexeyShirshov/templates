@@ -12,7 +12,6 @@ file cannot go stale against them. -->
 - `TreatWarningsAsErrors=true` for every project and configuration — nullable and analyzer warnings fail the build. Fix them or suppress explicitly via `NoWarn`, never leave them to rot.
 - `Directory.Build.props` redirects build output into per-host-OS dirs: `bin/<linux|windows|osx>/`, `obj/<linux|windows|osx>/`, so WSL and Windows builds coexist. Look there for artifacts; there is no shared `obj/`.
 - Published libraries multi-target `{{SUPPORTED_TFMS}}` (property `SupportedTargetFrameworks` in the root `Directory.Build.props`); non-shipped projects (`tests/`, `benchmarks/`, `examples/`) use the single host TFM `{{HOST_TFM}}` (`HostTargetFramework`). A project outside those areas declares its own `TargetFramework`.
-- **Local build memory gate (Linux/WSL):** immediately before each command that can build (including `dotnet test` or `dotnet run` without `--no-build`), read `MemAvailable` from `/proc/meminfo`. Start only if it is at least 2.5 GiB (`2621440 kB`; adjust to the machine). Below that threshold, report the measured amount and suggest closing unused IDE/browser sessions, waiting for other builds to finish, or stopping unused containers. Recheck before retrying.
 - If the repo has a BenchmarkDotNet app (`benchmarks/`), run it with `dotnet run --project <benchmark-project> -c Release -- --filter *<BenchmarkName>*`.
 
 ## C# semantic analysis (Roslyn-only)

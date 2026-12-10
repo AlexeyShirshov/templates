@@ -18,8 +18,8 @@ layout пакетов, пороги покрытия, DocFX-политика, PD
    `grep -rn '{{' .` — список после замены должен быть пустым,
    кроме явно помеченных опциональных блоков.
 3. Прочитайте `AGENTS.md` целиком и удалите/поправьте секции, которые
-   вашему проекту не нужны (например, memory gate для WSL-сборок или
-   live-БД в тестах). Добавьте секцию «Project specifics» со своими
+   вашему проекту не нужны (например, live-БД в тестах).
+   Добавьте секцию «Project specifics» со своими
    правилами — она сознательно не заполнена в шаблоне.
 4. Проверьте сборку: `dotnet build` должен проходить на вашем SDK;
    версии в `global.json` и фреймворки в `Directory.Build.props` —
@@ -48,7 +48,7 @@ layout пакетов, пороги покрытия, DocFX-политика, PD
 | Файл шаблона | Источник в nextorm |
 |---|---|
 | `.editorconfig` | `nextorm/.editorconfig` — без изменений, кроме пометки опционального блока RS0016/RS0017 |
-| `AGENTS.md` | `nextorm/AGENTS.md`: Build & toolchain (CPM, warnings-as-errors, per-OS `bin/obj`, memory gate), Roslyn-only, ignore-aware поиск, «.NET skills routing», Git, Conventions — с параметризацией проектных имён |
+| `AGENTS.md` | `nextorm/AGENTS.md`: Build & toolchain (CPM, warnings-as-errors, per-OS `bin/obj`), Roslyn-only, ignore-aware поиск, «.NET skills routing», Git, Conventions — с параметризацией проектных имён |
 | `Directory.Build.props` | `nextorm/Directory.Build.props`: per-OS изоляция вывода, `Nullable`/`ImplicitUsings`/`LangVersion`, `TreatWarningsAsErrors`, `NuGetAuditMode=all`, `IsPackable=false` по умолчанию |
 | `Directory.Packages.props` | `nextorm/Directory.Packages.props`: только каркас Central Package Management, без конкретных версий |
 | `global.json` | `nextorm/global.json`: `rollForward: latestFeature`; блок `test.runner` нужен только при Microsoft.Testing.Platform |
@@ -63,4 +63,3 @@ layout пакетов, пороги покрытия, DocFX-политика, PD
 - `.editorconfig`: блок RS0016/RS0017 — только с Microsoft.CodeAnalysis.PublicApiAnalyzers и `PublicAPI.Shipped.txt` рядом с проектами библиотек.
 - `global.json`: блок `test.runner` — только при Microsoft.Testing.Platform.
 - `.opencode/skills/running-integration-tests/` — только если есть интеграционные тесты с реальной БД; тесты без БД — unit-тесты в своём проекте.
-- секция memory gate в `AGENTS.md` — только для Linux/WSL окружений с тяжёлыми сборками.
