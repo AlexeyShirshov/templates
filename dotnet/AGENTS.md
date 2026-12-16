@@ -46,6 +46,7 @@ The host ships a large on-demand .NET skills pack. Never load the whole pack: ma
 - An oversized type may be split across files with `partial`. Treat the need to split it as a design smell: check whether it has too many responsibilities (a God Object) or whether individual methods are too long. Refactor those issues when found.
 - Source folders: aim for 5–7 source files directly per folder, with a hard maximum of 10 — in `src/**` and `tests/**` alike. Split larger folders into cohesive subfolders by responsibility; folders with fewer than 5 files are fine. A move only changes the folder: namespaces and the public API stay unchanged.
 - Async naming: use the `Async` suffix only when a method has a synchronous twin. A lone async method keeps the plain name.
+- Do not pass a method call's result directly as an argument to another method. Assign the result to a descriptively named local variable first, then pass that variable: `var data = Load();` followed by `Save(data);` instead of `Save(Load());`.
 - Public API changes are extend-only (no removed/changed members, no new required parameters).
 - Follow `.editorconfig` for formatting and `.gitattributes` for checkout line endings: CRLF by default, LF for Unix shell scripts. Preserve path-specific exceptions and never mix line endings in one file.
 

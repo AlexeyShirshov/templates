@@ -85,6 +85,7 @@ dotnet_naming_style.pascal_case.capitalization = pascal_case
 csharp_using_directive_placement = outside_namespace:silent
 csharp_style_namespace_declarations = file_scoped:suggestion
 csharp_prefer_braces = true:silent
+dotnet_diagnostic.IDE0011.severity = warning
 csharp_prefer_simple_using_statement = true:suggestion
 csharp_style_var_for_built_in_types = true:suggestion
 csharp_style_var_when_type_is_apparent = true:suggestion
@@ -112,6 +113,8 @@ csharp_prefer_static_local_function = true:suggestion
 csharp_prefer_static_anonymous_function = true:suggestion
 
 # Newlines and indentation
+dotnet_style_allow_statement_immediately_after_block_experimental = false
+dotnet_diagnostic.IDE2003.severity = warning
 csharp_new_line_before_open_brace = all
 csharp_new_line_before_else = true
 csharp_new_line_before_catch = true
@@ -152,6 +155,9 @@ dotnet_diagnostic.S108.severity = silent
 
 # CA2254:
 dotnet_diagnostic.CA2254.severity = silent
+
+# CA1502: Avoid excessive cyclomatic complexity.
+dotnet_diagnostic.CA1502.severity = warning
 
 # S3060
 dotnet_diagnostic.S3060.severity = silent
