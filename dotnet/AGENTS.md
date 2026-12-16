@@ -42,6 +42,8 @@ The host ships a large on-demand .NET skills pack. Never load the whole pack: ma
 | Security, crypto, secrets | `dotnet-security-owasp`, `dotnet-cryptography`, `dotnet-secrets-management` |
 
 ## Conventions
+- Declare at most one type per C# source file (class, interface, struct, record, enum, or delegate), including nested types.
+- An oversized type may be split across files with `partial`. Treat the need to split it as a design smell: check whether it has too many responsibilities (a God Object) or whether individual methods are too long. Refactor those issues when found.
 - Source folders: aim for 5–7 source files directly per folder, with a hard maximum of 10 — in `src/**` and `tests/**` alike. Split larger folders into cohesive subfolders by responsibility; folders with fewer than 5 files are fine. A move only changes the folder: namespaces and the public API stay unchanged.
 - Async naming: use the `Async` suffix only when a method has a synchronous twin. A lone async method keeps the plain name.
 - Public API changes are extend-only (no removed/changed members, no new required parameters).
